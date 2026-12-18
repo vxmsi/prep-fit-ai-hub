@@ -1,1 +1,55 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gym Tracker App</title><link rel="stylesheet" href="style.css"></head><body><header><a href="../">← All apps</a><b>🏋️ Gym Tracker</b></header><main><h1>Your Workout Log</h1><p>Track exercise, sets, reps and weights. Your history stays in this browser.</p><section class="card"><label>Exercise</label><input id="exercise" placeholder="e.g. Lat pulldown"><div class="fields"><div><label>Sets</label><input id="sets" type="number" min="1" value="3"></div><div><label>Reps</label><input id="reps" type="number" min="1" value="12"></div><div><label>Weight (kg)</label><input id="weight" type="number" min="0" step=".5" value="20"></div></div><button id="save">Save workout</button><p id="status"></p></section><section class="card"><h2>Workout history</h2><div id="history">No workouts saved.</div><button id="clear" class="secondary">Clear history</button></section></main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>Gym Tracker | Progress Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="../">← All apps</a><b>🏋️ Gym Tracker</b><span class="saved-label">Saved on this device</span></header>
+<main>
+<section class="hero"><p class="eyebrow">YOUR FITNESS JOURNAL</p><h1>Train. Track. <span>Improve.</span></h1><p class="muted">Log every session and see your strength, consistency and progress over time.</p></section>
+<section class="card">
+<div class="section-heading"><div><p class="eyebrow">NEW ENTRY</p><h2>Log a workout</h2></div></div>
+<div class="form-grid">
+<div class="wide"><label for="exercise">Exercise name</label><input id="exercise" placeholder="e.g. Barbell bench press" maxlength="60"></div>
+<div><label for="muscle">Muscle group</label><select id="muscle"><option>Chest</option><option>Back</option><option>Shoulders</option><option>Biceps</option><option>Triceps</option><option>Legs</option><option>Abs</option><option>Full body</option><option>Cardio</option><option>Other</option></select></div>
+<div><label for="date">Workout date</label><input id="date" type="date"></div>
+<div><label for="sets">Sets</label><input id="sets" type="number" min="1" max="50" value="3"></div>
+<div><label for="reps">Reps per set</label><input id="reps" type="number" min="1" max="500" value="12"></div>
+<div><label for="weight">Weight (kg)</label><input id="weight" type="number" min="0" max="2000" step=".5" value="20"></div>
+</div>
+<button id="save" class="primary">＋ Save workout</button><p id="status" class="status" aria-live="polite"></p>
+</section>
+<section class="card">
+<div class="section-heading"><div><p class="eyebrow">PERFORMANCE REPORT</p><h2>Progress analysis</h2></div><div class="period-switch"><button class="period active" data-period="week">Weekly</button><button class="period" data-period="month">Monthly</button></div></div>
+<p id="periodLabel" class="muted small"></p>
+<div class="stats-grid">
+<div class="stat"><span>Workouts</span><strong id="sessions">0</strong><small>training sessions</small></div>
+<div class="stat"><span>Total volume</span><strong id="volume">0 kg</strong><small>sets × reps × weight</small></div>
+<div class="stat"><span>Total sets</span><strong id="totalSets">0</strong><small>working sets logged</small></div>
+<div class="stat"><span>Exercises</span><strong id="exerciseCount">0</strong><small>different movements</small></div>
+</div>
+<div class="chart-wrap"><div class="section-heading"><h3>Training consistency</h3><span id="chartCaption" class="muted small"></span></div><div id="chart" class="bar-chart"></div></div>
+<div class="insight-grid"><div class="insight"><span class="muted">Top exercise by volume</span><b id="topExercise">—</b></div><div class="insight"><span class="muted">Most trained muscle</span><b id="topMuscle">—</b></div></div>
+</section>
+<section class="card">
+<div class="section-heading"><div><p class="eyebrow">PERSONAL RECORDS</p><h2>Your strongest lifts</h2></div></div>
+<div id="records" class="record-list"><p class="muted">Your records will appear here after logging workouts.</p></div>
+</section>
+<section class="card">
+<div class="section-heading"><div><p class="eyebrow">BODY METRICS</p><h2>Body weight</h2></div></div>
+<div class="bodyweight-row"><div><label for="bodyWeight">Today's weight (kg)</label><input id="bodyWeight" type="number" min="20" max="400" step=".1" placeholder="e.g. 66"></div><button id="saveBody" class="secondary">Save weight</button></div>
+<p id="bodyStatus" class="status" aria-live="polite"></p><div id="weightHistory" class="weight-history"></div>
+</section>
+<section class="card">
+<div class="section-heading"><div><p class="eyebrow">YOUR ACTIVITY</p><h2>Workout history</h2></div><button id="export" class="secondary small-btn">Export CSV</button></div>
+<div class="history-tools"><input id="historySearch" placeholder="Search exercise or muscle…" aria-label="Search workout history"><select id="historyFilter" aria-label="Filter by muscle"><option value="All">All muscle groups</option><option>Chest</option><option>Back</option><option>Shoulders</option><option>Biceps</option><option>Triceps</option><option>Legs</option><option>Abs</option><option>Full body</option><option>Cardio</option><option>Other</option></select></div>
+<div id="history" class="history-list"><p class="muted">No workouts saved yet. Log your first workout above.</p></div>
+<button id="clear" class="danger">Delete all workout history</button>
+</section>
+<p class="footer-note">Your data is stored in this browser on this device. Export a CSV backup regularly. Clearing browser data may erase your logs.</p>
+</main>
+<script src="app.js"></script>
+</body></html>
