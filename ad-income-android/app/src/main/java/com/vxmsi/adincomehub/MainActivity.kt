@@ -26,8 +26,8 @@ class MainActivity : Activity() {
     private var currentTip = 0
 
     // Google's official test ad units. Replace with your own AdMob ad-unit IDs for production.
-    private val bannerUnitId = "ca-app-pub-3940256099942544/6300978111"
-    private val interstitialUnitId = "ca-app-pub-3940256099942544/1033173712"
+    private val bannerUnitId = "ca-app-pub-5830583156164131/3134884350"
+    private val interstitialUnitId = "ca-app-pub-5830583156164131/2148784947"
 
     private val tips = listOf(
         "Make your phone work for you",
