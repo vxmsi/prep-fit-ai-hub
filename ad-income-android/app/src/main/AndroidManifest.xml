@@ -12,7 +12,7 @@
         <!-- Google's official sample App ID. Replace with your own AdMob App ID before release. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-5830583156164131~1404192259" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
