@@ -1,0 +1,18 @@
+const $=id=>document.getElementById(id);
+const bank=[
+{ s:"General Knowledge",q:"Which is the capital of India?",a:["Mumbai","New Delhi","Kolkata","Chennai"],c:1,e:"New Delhi is the capital of India."},
+{ s:"Mathematics",q:"What is 15% of 200?",a:["20","25","30","35"],c:2,e:"15% of 200 equals 30."},
+{ s:"Reasoning",q:"Find the next number: 2, 4, 8, 16, ...",a:["18","24","30","32"],c:3,e:"Each number doubles, so the answer is 32."},
+{ s:"Mathematics",q:"A train travels 120 km in 2 hours. What is its speed?",a:["40 km/h","50 km/h","60 km/h","80 km/h"],c:2,e:"Speed = distance divided by time = 60 km/h."},
+{ s:"General Knowledge",q:"How many days are in a leap year?",a:["364","365","366","367"],c:2,e:"A leap year has 366 days."}
+];let current=0,score=0,answered=false;
+function renderQuestion(){let q=bank[current];$("question").textContent=q.s+" — "+q.q;$("answers").innerHTML="";$("feedback").textContent="";answered=false;q.a.forEach((a,i)=>{let b=document.createElement("button");b.textContent=String.fromCharCode(65+i)+". "+a;b.onclick=()=>{if(answered)return;answered=true;if(i===q.c){score++;$("feedback").textContent="Correct! "+q.e}else $("feedback").textContent="Not quite. "+q.e;$("score").textContent=score;[...$("answers").children].forEach((x,n)=>{x.disabled=true;if(n===q.c)x.style.outline="2px solid #61d7c2"})};$("answers").append(b)})}
+$("next").onclick=()=>{let s=$("subject").value;let list=bank.map((q,i)=>({q,i})).filter(x=>s==="All"||x.q.s===s);let next=list.find(x=>x.i>current)||list[0];current=next.i;renderQuestion()};
+$("subject").onchange=()=>{let s=$("subject").value;let i=bank.findIndex(q=>s==="All"||q.s===s);current=i<0?0:i;renderQuestion()};
+$("saveGoal").onclick=()=>{let data={goal:$("goal").value||"My exam",hours:$("hours").value};localStorage.setItem("pfh-goal",JSON.stringify(data));$("goalStatus").textContent="Saved: "+data.goal+" · "+data.hours+" study hours/day."};
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderHistory(){let logs=JSON.parse(localStorage.getItem("pfh-logs")||"[]");$("history").innerHTML=logs.length?logs.map(x=>'<div class="entry"><b>'+escapeHTML(x.name)+'</b><br>'+x.sets+' sets × '+x.reps+' reps · '+x.weight+' kg · '+x.date+'</div>').join(""):"No workouts saved."}
+$("saveWorkout").onclick=()=>{let name=$("exercise").value.trim();if(!name){$("workoutStatus").textContent="Enter an exercise name.";return}let logs=JSON.parse(localStorage.getItem("pfh-logs")||"[]");logs.unshift({name,sets:+$("sets").value,reps:+$("reps").value,weight:+$("weight").value,date:new Date().toLocaleDateString()});localStorage.setItem("pfh-logs",JSON.stringify(logs));$("exercise").value="";$("workoutStatus").textContent="Workout saved on this device.";renderHistory()};
+$("clear").onclick=()=>{if(confirm("Delete all workout history on this device?")){localStorage.removeItem("pfh-logs");renderHistory()}};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab,.page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.page).classList.add("active")});
+const goal=JSON.parse(localStorage.getItem("pfh-goal")||"null");if(goal){$("goal").value=goal.goal;$("hours").value=goal.hours;$("goalStatus").textContent="Saved: "+goal.goal+" · "+goal.hours+" hours/day."}renderQuestion();renderHistory();
