@@ -1,4 +1,4 @@
-name: Build Ad Income Hub APK
+name: Build Ad Income Hub Android
 
 on:
   workflow_dispatch:
@@ -21,9 +21,30 @@ jobs:
           gradle-version: "9.6.0"
       - name: Build debug APK
         run: gradle -p ad-income-android :app:assembleDebug
-      - name: Upload APK artifact
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: ad-income-hub-debug-apk
           path: ad-income-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Prepare release signing key
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ad-income-release.jks"
+      - name: Build signed Play Store bundle
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/ad-income-release.jks
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: gradle -p ad-income-android :app:bundleRelease
+      - name: Upload signed AAB
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ad-income-hub-play-store-aab
+          path: ad-income-android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
