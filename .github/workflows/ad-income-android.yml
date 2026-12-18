@@ -42,7 +42,14 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-        run: gradle -p ad-income-android :app:bundleRelease
+        run: gradle -p ad-income-android :app:assembleRelease :app:bundleRelease
+      - name: Upload signed release APK
+        if: ${{ env.HAS_RELEASE_KEY != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ad-income-hub-release-apk
+          path: ad-income-android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
       - name: Upload signed AAB
         if: ${{ env.HAS_RELEASE_KEY != '' }}
         uses: actions/upload-artifact@v4
