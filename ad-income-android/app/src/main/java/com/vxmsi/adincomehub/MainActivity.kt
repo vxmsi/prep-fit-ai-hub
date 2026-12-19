@@ -2,171 +2,115 @@ package com.vxmsi.adincomehub
 
 import android.app.Activity
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
-import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.google.android.gms.ads.AdRequest
-import com.google.android.gms.ads.AdSize
-import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
-import com.google.android.gms.ads.interstitial.InterstitialAd
-import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 
 class MainActivity : Activity() {
-    private val ink = Color.rgb(25, 35, 55)
-    private val blue = Color.rgb(40, 91, 220)
-    private var interstitial: InterstitialAd? = null
-    private var pageChanges = 0
-    private var lastInterstitialAt = 0L
-    private var currentTip = 0
+    private val navy = Color.rgb(18, 28, 48)
+    private val gold = Color.rgb(244, 190, 62)
+    private val muted = Color.rgb(105, 116, 136)
+    private val paper = Color.rgb(246, 248, 252)
+    private val white = Color.WHITE
+    private lateinit var content: LinearLayout
 
-    // Google's official test ad units. Replace with your own AdMob ad-unit IDs for production.
-    private val bannerUnitId = "ca-app-pub-5830583156164131/3134884350"
-    private val interstitialUnitId = "ca-app-pub-5830583156164131/2148784947"
+    override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); showHome() }
 
-    private val tips = listOf(
-        "Make your phone work for you",
-        "Keep your apps updated",
-        "Protect your online accounts",
-        "Build a better daily routine",
-        "Learn one useful thing every day"
-    )
-    private val descriptions = listOf(
-        "Organise your home screen around the tasks you use most. Remove distracting shortcuts and keep essential tools easy to reach.",
-        "Updates often include security fixes and stability improvements. Install updates from trusted app stores and avoid unknown APK websites.",
-        "Use unique passwords and two-step verification. Never share one-time passwords or banking PINs with anyone.",
-        "Choose one small priority for today. A realistic routine is easier to maintain than a long list of goals.",
-        "A few minutes of focused learning each day can build useful skills over time. Save reliable sources and practise what you learn."
-    )
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        MobileAds.initialize(this) {}
-        loadInterstitial()
-        render()
-    }
-
-    private fun render() {
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(246, 248, 252))
-        }
+    private fun base(title: String, subtitle: String) {
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(paper) }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(22, 28, 22, 20); setBackgroundColor(navy) }
+        header.addView(label("COIN MINT", 13, gold, true))
+        header.addView(label(title, 27, white, true, 10))
+        header.addView(label(subtitle, 14, Color.rgb(205, 214, 229), false, 5))
+        root.addView(header)
         val scroll = ScrollView(this)
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 28, 22, 20)
-        }
-
-        content.addView(label("AD INCOME HUB", 13, blue, true))
-        content.addView(label("Useful reads. A cleaner mobile experience.", 25, ink, true, 18))
-        content.addView(label("Discover short, practical tips for everyday digital life.", 15, Color.DKGRAY, false, 8))
-
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(20, 22, 20, 22)
-            setBackgroundColor(Color.WHITE)
-        }
-        card.addView(label("TODAY'S QUICK READ", 12, blue, true))
-        card.addView(label(tips[currentTip], 22, ink, true, 12))
-        card.addView(label(descriptions[currentTip], 16, Color.DKGRAY, false, 8))
-        content.addView(card, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 18 })
-
-        val next = Button(this).apply {
-            text = "Read another tip"
-            setTextColor(Color.WHITE)
-            setBackgroundColor(blue)
-            setOnClickListener {
-                currentTip = (currentTip + 1) % tips.size
-                pageChanges++
-                if (pageChanges >= 3 && System.currentTimeMillis() - lastInterstitialAt >= 90_000L) {
-                    pageChanges = 0
-                    showInterstitialThenRender()
-                } else {
-                    render()
-                }
-            }
-        }
-        content.addView(next, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = 18 })
-
-        content.addView(label(
-            "Ads help support this free app. Ad interactions are optional. Please never click an ad to support the developer.",
-            13, Color.GRAY, false, 18
-        ))
-        content.addView(label(
-            "Developer revenue and finalized earnings are reported in your AdMob account. This app does not estimate or promise income.",
-            13, Color.GRAY, false, 10
-        ))
+        content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 18, 18, 24) }
         scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
-
-        val adView = AdView(this).apply {
-            adUnitId = bannerUnitId
-            setAdSize(AdSize.getLargeAnchoredAdaptiveBannerAdSize(this@MainActivity, (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()))
-            loadAd(AdRequest.Builder().build())
-        }
-        root.addView(adView, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val nav = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(8, 8, 8, 8); setBackgroundColor(white) }
+        nav.addView(navButton("Home") { showHome() }, weight())
+        nav.addView(navButton("Earn") { showEarn() }, weight())
+        nav.addView(navButton("Wallet") { showWallet() }, weight())
+        root.addView(nav)
         setContentView(root)
     }
 
-    private fun showInterstitialThenRender() {
-        val ad = interstitial
-        if (ad == null) {
-            loadInterstitial()
-            render()
-            return
-        }
-        interstitial = null
-        ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
-            override fun onAdDismissedFullScreenContent() {
-                lastInterstitialAt = System.currentTimeMillis()
-                loadInterstitial()
-                render()
-            }
-            override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
-                loadInterstitial()
-                render()
-            }
-        }
-        ad.show(this)
+    private fun showHome() {
+        base("Earn rewards, the right way", "Complete eligible partner offers and track your rewards.")
+        content.addView(card {
+            addView(label("YOUR WALLET", 12, muted, true))
+            addView(label("₹0.00", 34, navy, true, 8))
+            addView(label("Real rewards appear only after a verified partner integration.", 13, muted, false, 5))
+            addView(actionButton("Open wallet") { showWallet() }, topMargin(14))
+        })
+        section("How Coin Mint works")
+        infoCard("01  Discover", "Browse genuine tasks and offers supplied by an approved rewards partner.")
+        infoCard("02  Complete", "Complete a partner task and wait for the partner to verify it.")
+        infoCard("03  Withdraw", "After verified rewards and payment setup, request an eligible payout.")
+        note("Setup notice", "The rewards partner, secure account system and payout provider are not connected yet. No cash or coins are being credited in this preview.")
     }
 
-    private fun loadInterstitial() {
-        InterstitialAd.load(
-            this,
-            interstitialUnitId,
-            AdRequest.Builder().build(),
-            object : InterstitialAdLoadCallback() {
-                override fun onAdLoaded(ad: InterstitialAd) { interstitial = ad }
-                override fun onAdFailedToLoad(error: LoadAdError) { interstitial = null }
-            }
-        )
+    private fun showEarn() {
+        base("Earn coins", "Partner tasks will appear here after approval and integration.")
+        infoCard("Surveys", "Answer eligible surveys from a supported rewards partner.", "Not connected")
+        infoCard("App and game offers", "Discover partner offers with clear completion terms.", "Not connected")
+        infoCard("Shopping offers", "Earn partner rewards on eligible purchases where available.", "Not connected")
+        note("No fake tasks", "Coin Mint will not simulate ad views, generate artificial coins, or promise guaranteed income. Tasks will be enabled only after a real partner is connected.")
     }
 
-    private fun label(
-        value: String,
-        size: Int,
-        color: Int,
-        bold: Boolean,
-        top: Int = 0
-    ) = TextView(this).apply {
-        text = value
-        textSize = size.toFloat()
-        setTextColor(color)
-        if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
+    private fun showWallet() {
+        base("Your wallet", "Verified rewards and payout history.")
+        content.addView(card {
+            addView(label("AVAILABLE BALANCE", 12, muted, true))
+            addView(label("₹0.00", 34, navy, true, 8))
+            addView(label("No verified partner rewards yet.", 13, muted, false, 5))
+        })
+        section("Withdrawals")
+        infoCard("UPI payout", "Minimum withdrawal planned: ₹100. Payouts require identity checks, verified earnings and a connected payment provider.", "Unavailable during setup")
+        val disabled = Button(this).apply { text = "Withdrawals not available yet"; isEnabled = false; setTextColor(white); setBackgroundColor(Color.rgb(160, 168, 180)) }
+        content.addView(disabled, topMargin(12))
+        content.addView(label("Do not send money or share your UPI PIN/OTP to activate a withdrawal.", 13, muted, false, 12))
+    }
+
+    private fun section(text: String) { content.addView(label(text, 18, navy, true, 20)) }
+
+    private fun infoCard(title: String, body: String, status: String? = null) {
+        content.addView(card {
+            addView(label(title, 17, navy, true))
+            addView(label(body, 14, muted, false, 7))
+            if (status != null) addView(label(status, 12, Color.rgb(173, 112, 18), true, 10))
+        }, topMargin(10))
+    }
+
+    private fun note(title: String, body: String) {
+        content.addView(card {
+            setBackgroundColor(Color.rgb(255, 248, 229))
+            addView(label(title, 15, Color.rgb(120, 78, 10), true))
+            addView(label(body, 13, Color.rgb(105, 83, 42), false, 6))
+        }, topMargin(14))
+    }
+
+    private fun card(build: LinearLayout.() -> Unit): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; setPadding(18, 18, 18, 18); setBackgroundColor(white); elevation = 2f; build()
+    }
+
+    private fun label(text: String, size: Int, color: Int, bold: Boolean, top: Int = 0) = TextView(this).apply {
+        this.text = text; textSize = size.toFloat(); setTextColor(color)
+        if (bold) setTypeface(typeface, Typeface.BOLD)
         setPadding(0, top, 0, 0)
-        gravity = Gravity.START
     }
+
+    private fun actionButton(text: String, action: () -> Unit) = Button(this).apply {
+        this.text = text; setTextColor(navy); setBackgroundColor(gold); setOnClickListener { action() }
+    }
+
+    private fun navButton(text: String, action: () -> Unit) = Button(this).apply {
+        this.text = text; textSize = 12f; setTextColor(navy); setBackgroundColor(white); setOnClickListener { action() }
+    }
+
+    private fun weight() = LinearLayout.LayoutParams(0, -2, 1f)
+    private fun topMargin(value: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = value }
 }
