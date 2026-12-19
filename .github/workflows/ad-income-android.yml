@@ -1,4 +1,4 @@
-name: Build Ad Income Hub Android
+name: Build Coin Mint Android
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: ad-income-hub-debug-apk
+          name: coin-mint-debug-apk
           path: ad-income-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Prepare release signing key
@@ -47,13 +47,13 @@ jobs:
         if: ${{ env.HAS_RELEASE_KEY != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: ad-income-hub-release-apk
+          name: coin-mint-release-apk
           path: ad-income-android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Upload signed AAB
         if: ${{ env.HAS_RELEASE_KEY != '' }}
         uses: actions/upload-artifact@v4
         with:
-          name: ad-income-hub-play-store-aab
+          name: coin-mint-play-store-aab
           path: ad-income-android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
