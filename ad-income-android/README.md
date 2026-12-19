@@ -1,32 +1,22 @@
-# Ad Income Hub (Android)
+# Coin Mint — Android preview
 
-A small informational Android app with policy-conscious AdMob placements.
+Coin Mint is a native Android starter app for a rewards/offerwall product.
 
-## Included
-- Kotlin Android app (no cross-platform runtime required).
-- Adaptive anchored banner ad.
-- Interstitial ad only at a content transition, after several user-initiated navigation actions and with a cooldown.
-- Official Google test ad unit IDs by default.
-- Privacy-policy starter page.
-- GitHub Actions workflow to build and upload a debug APK artifact.
+## Current preview
+- Home, Earn and Wallet screens
+- Planned UPI payout flow and ₹100 minimum displayed as setup information
+- No fabricated balances, ad views, task completions or payouts
+- No advertising SDK is included in this preview
 
-## Build
-Open this folder in Android Studio, or run:
+## Important before real launch
+This build is a UI preview, not a live earning or payment service. To enable real user earnings you must:
+1. Sign up with an approved offerwall/rewards partner and obtain its Android integration details.
+2. Add secure authentication and a server-side ledger that verifies partner postbacks. Never credit coins based only on a client-side button.
+3. Connect a compliant payout provider, complete required KYC/business checks, and fund payouts.
+4. Publish a privacy policy and terms, and complete applicable India legal, tax and Play Console requirements.
+5. Add an owner/admin dashboard behind secure server-side authentication. Never embed admin credentials in the APK.
 
-```bash
-gradle :app:assembleDebug
-```
+Google AdMob must not be used to pay users for viewing or clicking ads. Keep any ordinary AdMob placements separate from rewards and follow the current AdMob policies.
 
-The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Before publishing or earning revenue
-1. Create an AdMob account and register the app.
-2. Replace the sample App ID in `app/src/main/AndroidManifest.xml`.
-3. Replace the sample banner and interstitial IDs in `MainActivity.kt`.
-4. Configure Google's consent messaging / UMP for regions where consent is required, and complete the Data safety and ads declarations in Play Console.
-5. Publish a complete privacy policy with a real support contact and verify it matches actual SDK data practices.
-6. Test with Google's test ads. Never click your own live ads, buy low-quality traffic, automate impressions, or ask users to click ads.
-7. Create a signed release AAB for Play Console. A debug APK is for testing only.
-
-## Revenue
-Ad revenue is reported in AdMob. It depends on genuine users, geography, ad demand, fill, viewability and advertiser bids. This app does not promise or fabricate earnings. AdMob does not permit ads on apps that compensate users for viewing/clicking Google ads.
+## Build APK
+GitHub Actions builds a debug APK on each push affecting this folder. Open the Actions tab, select the latest Android APK workflow, and download the coin-mint-debug-apk artifact. Debug APKs are for testing; they are not signed production releases.
